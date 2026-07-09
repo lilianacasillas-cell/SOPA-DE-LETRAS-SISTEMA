@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sopa de Letras - Sistema Turístico</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    user-select:none;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#eef5fb;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:#0b5394;
+    margin-bottom:20px;
+}
+
+.contenedor{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    justify-content:center;
+}
+
+#tablero{
+    display:grid;
+    grid-template-columns:repeat(14,35px);
+    gap:2px;
+}
+
+.celda{
+    width:35px;
+    height:35px;
+    background:white;
+    border:1px solid #bbb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.seleccion{
+    background:#35d85b !important;
+    color:white;
+}
+
+.encontrada{
+    background:#ffc8d2 !important;
+    color:red;
+}
+
+.panel{
+    min-width:220px;
+}
+
+.panel h2{
+    color:#0b5394;
+    margin-bottom:10px;
+}
+
+.panel li{
+    margin:6px 0;
+}
+
+.tachada{
+    color:red;
+    text-decoration:line-through;
+}
+
+button{
+    margin-top:20px;
+    width:100%;
+    padding:10px;
+    background:#0b5394;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+@media(max-width:700px){
+
+#tablero{
+grid-template-columns:repeat(14,24px);
+}
+
+.celda{
+width:24px;
+height:24px;
+font-size:12px;
+}
+
+}
+</style>
+</head>
+<body>
+
+<h1>Sopa de Letras - Sistema Turístico</h1>
+
+<div class="contenedor">
+
+<div id="tablero"></div>
+
+<div class="panel">
+
+<h2>Palabras</h2>
+
+<ul id="lista"></ul>
+
+<p><b>Encontradas:</b> <span id="contador">0</span>/10</p>
+
+<button onclick="location.reload()">Reiniciar</button>
+
+</div>
+
+</div>
+
+<script>
+
+const palabras=[
+"TURISTA",
+"DESTINO",
+"TRANSPORTE",
+"ALOJAMIENTO",
+"ATRACTIVO",
+"INFRAESTRUCTURA",
+"AGENCIA",
+"SERVICIOS",
+"DEMANDA",
+"OFERTA"
+];
+
+const tamaño=14;
+let tablero=[];
+let encontradas=0;
+
+for(let i=0;i<tamaño;i++){
+tablero.push(new Array(tamaño).fill(""));
+}
+
+function colocarHorizontal(palabra){
+
+let colocado=false;
+
+while(!colocado){
+
+let fila=Math.floor(Math.random()*tamaño);
+let col=Math.floor(Math.random()*(tamaño-palabra.length));
+
+let libre=true;
+
+for(let i=0;i<palabra.length;i++){
+if(tablero[fila][col+i]!="") libre=false;
+}
+
+if(libre){
+
+for(let i=0;i<palabra.length;i++){
+tablero[fila][col+i]=palabra[i];
+}
+
+colocado=true;
+
+}
+
+}
+
+}
+
+palabras.forEach(p=>{
+
+if(p.length<=14)
+colocarHorizontal(p);
+
+});
+
+const letras="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+
+for(let i=0;i<tamaño;i++){
+for(let j=0;j<tamaño;j++){
+
+if(tablero[i][j]=="")
+tablero[i][j]=letras[Math.floor(Math.random()*letras.length)];
+
+}
+}
+
+const div=document.getElementById("tablero");
+
+for(let i=0;i<tamaño;i++){
+
+for(let j=0;j<tamaño;j++){
+
+let c=document.createElement("div");
+
+c.className="celda";
+
+c.textContent=tablero[i][j];
+
+c.dataset.fila=i;
+c.dataset.col=j;
+
+div.appendChild(c);
+
+}
+
+}
+
+const lista=document.getElementById("lista");
+
+palabras.forEach(p=>{
+
+let li=document.createElement("li");
+li.id=p;
+li.textContent=p;
+lista.appendChild(li);
+
+});
+
+let seleccion=[];
+
+document.querySelectorAll(".celda").forEach(c=>{
+
+c.onclick=function(){
+
+if(this.classList.contains("encontrada"))return;
+
+this.classList.toggle("seleccion");
+
+if(this.classList.contains("seleccion"))
+seleccion.push(this);
+else
+seleccion=seleccion.filter(x=>x!=this);
+
+let texto=seleccion.map(x=>x.textContent).join("");
+
+if(palabras.includes(texto)){
+
+seleccion.forEach(x=>{
+x.classList.remove("seleccion");
+x.classList.add("encontrada");
+});
+
+document.getElementById(texto).classList.add("tachada");
+
+encontradas++;
+
+document.getElementById("contador").textContent=encontradas;
+
+seleccion=[];
+
+if(encontradas==10){
+
+setTimeout(()=>{
+alert("🎉 ¡Felicidades!\nHas encontrado todas las palabras.");
+},100);
+
+}
+
+}
+
+};
+
+});
+
+</script>
+
+</body>
+</html>
